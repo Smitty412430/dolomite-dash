@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dolomite Dash</title>
+<link rel="stylesheet" href="style.css">
+<script>
+  // On-screen error box: shows any JavaScript error so it can be reported back.
+  (function () {
+    function show(msg) {
+      var box = document.getElementById('errbox');
+      if (!box) { setTimeout(function () { show(msg); }, 50); return; }
+      box.classList.remove('hidden');
+      var line = document.createElement('div');
+      line.textContent = msg;
+      box.appendChild(line);
+      if (window.console) console.error(msg);
+    }
+    window.addEventListener('error', function (e) {
+      if (e && e.message) show('Error: ' + e.message + (e.filename ? '  [' + e.filename.split('/').pop() + ':' + e.lineno + ']' : ''));
+      else if (e && e.target && (e.target.src || e.target.href)) show('Failed to load: ' + (e.target.src || e.target.href));
+    }, true);
+    window.addEventListener('unhandledrejection', function (e) {
+      var r = e && e.reason; show('Unhandled promise error: ' + (r && r.message ? r.message : String(r)));
+    });
+    setTimeout(function () { if (!window.__srBooted) show('Game did not start within 8 seconds. Open the browser console (Cmd+Option+J) for details.'); }, 8000);
+  })();
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <canvas id="lensDirt"></canvas>
+  <div id="posTable"></div>
+  <div id="lapBox"><div id="heatTag"></div><div id="lapText">LAP 1/4</div><div id="timer">0:00.00</div><div id="gateTag"></div></div>
+  <div id="meters">
+    <div id="speed"><span id="speedNum">0</span><span class="unit">km/h</span></div>
+    <div class="meterRow"><span class="mLabel">THROTTLE</span><div class="bar"><div id="thrFill"></div></div></div>
+    <div class="meterRow"><span class="mLabel">SLIDE</span><div class="bar slideBar"><div id="slideMark"></div></div></div>
+    <div id="slideHint">&nbsp;</div>
+  </div>
+  <div id="camTag">CHASE CAM &middot; C</div>
+  <div id="banner" class="hidden"><div id="bannerText"></div><div id="bannerSub"></div></div>
+  <div id="gateHint" class="hidden"></div>
+  <div id="debug" class="hidden"></div>
+  <!-- Round 8: the pits (ride out to the tapes, ride back in) -->
+  <div id="pitHud" class="hidden"><div id="pitPrompt"></div><div id="pitSub"></div><div id="pitLimit"><span id="pitSpeed">0</span> km/h <span class="lim">PIT LIMIT 25</span></div></div>
+</div>
+
+<!-- Round 8: the pits hub: the heat board (free riding in the compound behind it) -->
+<div id="pitHub" class="hidden">
+  <div class="phHead"><span class="phTitle">THE PITS</span><span id="phSub"></span></div>
+  <div class="boxHead">YOUR NEXT RIDE</div><div id="phNext"></div>
+  <button type="button" id="phGo" class="goBtn focus">GO TO THE GATE</button>
+  <div class="boxHead">LATEST</div><div id="phLatest"></div>
+  <div class="boxHead">POINTS</div><div id="phTable"></div>
+  <div class="phHelp"><b>Enter</b> / <b>A</b>: <span id="phGoHelp">go to the gate</span> &middot; ride around: <b>W</b> / <b>RT</b>, <b>A D</b> / stick &middot; <b>H</b> / <b>X</b>: the whole programme &middot; <b>Esc</b> / <b>Start</b>: pause (carry on or abandon)</div>
+</div>
+
+<div id="title" class="screen">
+  <div class="titleInner">
+    <div class="logo"><span class="logoA">DOLOMITE</span><span class="logoB">DASH</span></div>
+    <div class="tagline">SPEEDWAY &middot; B&amp;B SPEEDWAY PARK &middot; FOUR LAPS, NO BRAKES</div>
+    <div class="menuHead">MAIN MENU</div>
+    <div id="modeRow"><button type="button" class="modeBtn" data-mode="1">1 PLAYER</button><button type="button" class="modeBtn" data-mode="2">2 PLAYERS</button></div>
+    <div class="pickHead">1 &middot; CHOOSE YOUR SIDE <span class="dim">(swap any time)</span></div>
+    <div id="teamRow">
+      <button type="button" class="teamBtn aus" data-team="aus">AUSTRALIA</button>
+      <button type="button" class="teamBtn gbr" data-team="gbr">BRITAIN</button>
+    </div>
+    <div class="pickHead">2 &middot; CHOOSE YOUR RIDER</div>
+    <div id="riderCards"></div>
+    <div class="pickHead">3 &middot; DIFFICULTY</div>
+    <div id="diffRow">
+      <button type="button" class="diffBtn" data-level="club">CLUB</button>
+      <button type="button" class="diffBtn" data-level="normal">NORMAL</button>
+      <button type="button" class="diffBtn" data-level="hard">HARD</button>
+    </div>
+    <div id="diffHelp"></div>
+    <div id="startRow">
+      <button type="button" id="meetBtn" class="goBtn">START MEETING</button>
+      <button type="button" id="quickBtn" class="goBtn quick">QUICK RACE</button>
+      <button type="button" id="pitsBtn" class="goBtn pitsT">PITS: ON</button>
+      <div id="choiceLine"></div>
+    </div>
+    <div class="menuHelp">Arrows or left stick to move &middot; <b>Enter</b> / <b>A</b> select &middot; <b>Esc</b> / <b>B</b> back &middot; or click</div>
+    <div class="howto menuHow"><b>How to ride:</b> wait for the tapes to go up (move early and you touch them). Into a bend, lean left <i>and</i> keep the throttle on: the back steps out and the bike slides round. Full lean on full throttle holds the bend and keeps your speed. Ease off and it runs wide; shut off and you hit the fence. Small, smooth corrections.</div>
+    <div class="card">
+      <div class="keys">
+        <div><b>W</b> / <b>&uarr;</b></div><div>Throttle (there are no brakes: let go to scrub speed)</div>
+        <div><b>Shift</b> + <b>W</b></div><div>Feathered throttle: a wider, slower line (<b>S</b>: a low trickle)</div>
+        <div><b>A D</b> / <b>&larr; &rarr;</b></div><div>Lean left / right</div>
+        <div><b>C</b></div><div>Camera: chase, close, TV, rider cam</div>
+        <div><b>R</b></div><div>Restart the heat</div>
+        <div><b>P</b> / <b>Esc</b></div><div>Pause &middot; <b>N</b> mute &middot; <b>G</b> quality</div>
+        <div><b>Controller</b></div><div>Left stick lean, <b>RT</b> throttle, <b>Y</b> camera, <b>X</b> restart, <b>Start</b> pause</div>
+      </div>
+    </div>
+    <div id="qualTag" class="qualTag"></div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="panel">
+    <div class="panelTitle">PAUSED</div>
+    <div class="panelText" id="pauseText">P or Esc to carry on &middot; R to restart the heat &middot; Q (controller B) for the main menu</div>
+    <div class="panelText"><button type="button" id="pauseGo" class="smallBtn">CARRY ON</button> <button type="button" id="pauseQuit" class="smallBtn dark">MAIN MENU</button></div>
+    <div id="pauseSet">
+      <div class="setRow" id="setThr"><span class="setName">Throttle response</span><span class="setVal" id="setThrVal">1.0x</span></div>
+      <div class="setRow" id="setSteer"><span class="setName">Steering response</span><span class="setVal" id="setSteerVal">1.0x</span></div>
+      <div class="panelText small">&uarr; &darr; choose &middot; &larr; &rarr; adjust (0.5x to 1.5x) &middot; saved</div>
+    </div>
+    <div class="panelText small">W throttle (Shift + W feathered, S trickle) &middot; A D lean &middot; C camera &middot; N mute &middot; G quality</div>
+  </div>
+</div>
+
+<div id="results" class="screen hidden">
+  <div class="panel">
+    <div class="flag"></div>
+    <div class="panelTitle" id="resTitle">HEAT RESULT</div>
+    <div id="resTable"></div>
+    <div class="panelText"><button type="button" id="menuBtn">MAIN MENU</button></div>
+    <div class="panelText small" id="resHelp"><b>Enter</b> / <b>A</b> (or <b>Esc</b> / <b>B</b>): main menu, where the next rider can choose &middot; <b>R</b> / <b>X</b>: race again</div>
+  </div>
+</div>
+
+<!-- Round 5: the meeting screens -->
+<div id="draw" class="screen hidden">
+  <div class="panel wide">
+    <div class="panelTitle">PROGRAMME DRAW</div>
+    <div class="panelText" id="drawSub"></div>
+    <div id="drawList"></div>
+    <div class="panelText" id="drawYou"></div>
+    <div class="panelText"><button type="button" id="drawBtn" class="goBtn focus">TO THE PROGRAMME</button></div>
+    <div class="panelText small"><b>Enter</b> / <b>A</b> or click: on &middot; <b>Esc</b> / <b>B</b>: abandon the meeting</div>
+  </div>
+</div>
+
+<div id="programme" class="screen hidden">
+  <div class="progWrap">
+    <div class="progHead"><span class="progTitle">PROGRAMME</span><span id="progSub"></span></div>
+    <div class="progCols">
+      <div class="progBox"><div class="boxHead">HEATS</div><div id="progHeats"></div></div>
+      <div class="progBox"><div class="boxHead">POINTS</div><div id="progTable"></div></div>
+      <div class="progBox side">
+        <div class="boxHead">LATEST</div><div id="progNews"></div>
+        <div class="boxHead">NEXT</div><div id="progNext"></div>
+        <button type="button" id="progBtn" class="goBtn focus">NEXT HEAT</button>
+        <div class="panelText small"><b>Enter</b> / <b>A</b> or click: go &middot; <b>Esc</b> / <b>B</b>: carry on or abandon the meeting</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="gates" class="screen hidden">
+  <div class="panel wide">
+    <div class="panelTitle" id="gatesTitle"></div>
+    <div class="panelText" id="gatesSub"></div>
+    <div id="gatesOrder"></div>
+    <div id="gatesRow"></div>
+    <div class="panelText"><button type="button" id="gatesBtn" class="goBtn">TO THE TAPES</button></div>
+    <div class="panelText small" id="gatesHelp"></div>
+  </div>
+</div>
+
+<!-- Round 6: the trophy presentation (the 3D podium scene shows through; only the Continue prompt is here) -->
+<div id="podium" class="hidden">
+  <button type="button" id="podiumBtn" class="goBtn focus">CONTINUE</button>
+  <div id="podiumHelp"><b>Enter</b> / <b>A</b> or click: the meeting results</div>
+</div>
+
+<div id="end" class="screen hidden">
+  <div class="panel wide">
+    <div class="panelTitle">ROY BITMEAD INTERNATIONAL</div>
+    <div id="endWinner"></div>
+    <div class="endCols"><div id="endFinal"></div><div id="endTable"></div></div>
+    <div class="panelText" id="endYou"></div>
+    <div class="panelText"><button type="button" id="endBtn" class="goBtn focus">MAIN MENU</button></div>
+    <div class="panelText small"><b>Enter</b> / <b>A</b> or click: back to the main menu, where the next rider can choose</div>
+  </div>
+</div>
+
+<div id="confirm" class="screen hidden">
+  <div class="panel">
+    <div class="panelTitle">ABANDON THE MEETING?</div>
+    <div class="panelText">The meeting so far will be lost and you go back to the main menu.</div>
+    <div class="panelText"><button type="button" id="cfNo" class="smallBtn">NO, CARRY ON</button> <button type="button" id="cfYes" class="smallBtn dark">YES, ABANDON</button></div>
+    <div class="panelText small">&larr; &rarr; choose &middot; <b>Enter</b> / <b>A</b> select &middot; <b>Esc</b> / <b>B</b>: no, carry on</div>
+  </div>
+</div>
+
+<!-- Round 7: two players -->
+<div id="hud2" class="hidden"><div class="h2half" id="h2L"></div><div class="h2half" id="h2R"></div><div id="h2div"></div><div id="h2solo" class="hidden"></div><div class="h2mark hidden" id="h2m1">P1</div><div class="h2mark p2 hidden" id="h2m2">P2</div></div>
+
+<div id="join" class="screen hidden">
+  <div class="panel wide">
+    <div class="panelTitle">2 PLAYERS: JOIN IN</div>
+    <div class="panelText">A controller only shows up in the browser after one of its buttons has been pressed.</div>
+    <div class="joinCols"><div class="joinBox" id="joinP1"></div><div class="joinBox" id="joinP2"></div></div>
+    <div class="panelText" id="joinMsg">&nbsp;</div>
+    <div class="panelText small">Each controller, and the keyboard, can be one player only &middot; <b>Esc</b>: back</div>
+  </div>
+</div>
+
+<div id="sel2" class="screen hidden">
+  <div class="sel2Wrap">
+    <div class="sel2Head">2 PLAYERS &middot; CHOOSE YOUR SIDES AND RIDERS</div>
+    <div class="sel2Cols"><div class="sel2Half" id="sel2L"></div><div class="sel2Half" id="sel2R"></div></div>
+    <div id="sel2Shared">
+      <div class="sel2Row"><span class="sel2Lab">DIFFICULTY</span><span id="sel2Diff"></span></div>
+      <div class="sel2Row"><span class="sel2Lab">2P VIEW</span><span id="sel2View"></span></div>
+      <div class="sel2Row"><button type="button" id="meet2Btn" class="goBtn">START MEETING</button><button type="button" id="quick2Btn" class="goBtn quick">QUICK RACE</button></div>
+      <div class="panelText small" id="sel2Help"></div>
+    </div>
+  </div>
+</div>
+
+<button type="button" id="soundBtn" tabindex="-1">SOUND ON</button>
+<div id="errbox" class="hidden"></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
