@@ -3,7 +3,7 @@
 <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Dolomite Dash</title>
 <link rel="stylesheet" href="style.css">
 <script>
@@ -54,7 +54,7 @@
 <div id="pitHub" class="hidden">
   <div class="phHead"><span class="phTitle">THE PITS</span><span id="phSub"></span></div>
   <div class="boxHead">YOUR NEXT RIDE</div><div id="phNext"></div>
-  <button type="button" id="phGo" class="goBtn focus">GO TO THE GATE</button>
+  <button type="button" id="phGo" class="goBtn focus">GO TO THE GATE</button> <button type="button" id="phProg" class="smallBtn tOnly">PROGRAMME</button>
   <div class="boxHead">LATEST</div><div id="phLatest"></div>
   <div class="boxHead">POINTS</div><div id="phTable"></div>
   <div class="phHelp"><b>Enter</b> / <b>A</b>: <span id="phGoHelp">go to the gate</span> &middot; ride around: <b>W</b> / <b>RT</b>, <b>A D</b> / stick &middot; <b>H</b> / <b>X</b>: the whole programme &middot; <b>Esc</b> / <b>Start</b>: pause (carry on or abandon)</div>
@@ -88,6 +88,15 @@
     </div>
     <div class="menuHelp">Arrows or left stick to move &middot; <b>Enter</b> / <b>A</b> select &middot; <b>Esc</b> / <b>B</b> back &middot; or click</div>
     <div class="howto menuHow"><b>How to ride:</b> wait for the tapes to go up (move early and you touch them). Into a bend, lean left <i>and</i> keep the throttle on: the back steps out and the bike slides round. Full lean on full throttle holds the bend and keeps your speed. Ease off and it runs wide; shut off and you hit the fence. Small, smooth corrections.</div>
+    <div class="card tOnly touchHelp">
+      <div class="keys">
+        <div><b>THROTTLE</b></div><div>Big button, bottom right: hold it for throttle, lift off to scrub speed. Short taps give a little.</div>
+        <div><b>STEER</b></div><div>Bottom left: put your thumb down and slide left or right to lean. Further = more lean; lift to centre.</div>
+        <div><b>Both</b></div><div>Use both thumbs at once: throttle on the right, steering on the left.</div>
+        <div><b>PAUSE</b> / <b>CAMERA</b></div><div>Small buttons top right. Pause has restart, main menu and the two response settings.</div>
+        <div><b>Menus</b></div><div>Tap anything. Graphics: tap the line at the bottom to change.</div>
+      </div>
+    </div>
     <div class="card">
       <div class="keys">
         <div><b>W</b> / <b>&uarr;</b></div><div>Throttle (there are no brakes: let go to scrub speed)</div>
@@ -107,10 +116,10 @@
   <div class="panel">
     <div class="panelTitle">PAUSED</div>
     <div class="panelText" id="pauseText">P or Esc to carry on &middot; R to restart the heat &middot; Q (controller B) for the main menu</div>
-    <div class="panelText"><button type="button" id="pauseGo" class="smallBtn">CARRY ON</button> <button type="button" id="pauseQuit" class="smallBtn dark">MAIN MENU</button></div>
+    <div class="panelText"><button type="button" id="pauseGo" class="smallBtn">CARRY ON</button> <button type="button" id="pauseRestart" class="smallBtn tOnly">RESTART</button> <button type="button" id="pauseQuit" class="smallBtn dark">MAIN MENU</button></div>
     <div id="pauseSet">
-      <div class="setRow" id="setThr"><span class="setName">Throttle response</span><span class="setVal" id="setThrVal">1.0x</span></div>
-      <div class="setRow" id="setSteer"><span class="setName">Steering response</span><span class="setVal" id="setSteerVal">1.0x</span></div>
+      <div class="setRow" id="setThr"><span class="setName">Throttle response</span><button type="button" class="adjBtn tOnly" data-k="thrResp" data-d="-1">&minus;</button><span class="setVal" id="setThrVal">1.0x</span><button type="button" class="adjBtn tOnly" data-k="thrResp" data-d="1">+</button></div>
+      <div class="setRow" id="setSteer"><span class="setName">Steering response</span><button type="button" class="adjBtn tOnly" data-k="steerResp" data-d="-1">&minus;</button><span class="setVal" id="setSteerVal">1.0x</span><button type="button" class="adjBtn tOnly" data-k="steerResp" data-d="1">+</button></div>
       <div class="panelText small">&uarr; &darr; choose &middot; &larr; &rarr; adjust (0.5x to 1.5x) &middot; saved</div>
     </div>
     <div class="panelText small">W throttle (Shift + W feathered, S trickle) &middot; A D lean &middot; C camera &middot; N mute &middot; G quality</div>
@@ -122,7 +131,7 @@
     <div class="flag"></div>
     <div class="panelTitle" id="resTitle">HEAT RESULT</div>
     <div id="resTable"></div>
-    <div class="panelText"><button type="button" id="menuBtn">MAIN MENU</button></div>
+    <div class="panelText"><button type="button" id="menuBtn">MAIN MENU</button> <button type="button" id="resAgain" class="tOnly">RACE AGAIN</button></div>
     <div class="panelText small" id="resHelp"><b>Enter</b> / <b>A</b> (or <b>Esc</b> / <b>B</b>): main menu, where the next rider can choose &middot; <b>R</b> / <b>X</b>: race again</div>
   </div>
 </div>

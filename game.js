@@ -1357,10 +1357,10 @@ var Quaternion = class {
    * @see {@link Quaternion#slerp}
    */
   static slerpFlat(dst, dstOffset, src0, srcOffset0, src1, srcOffset1, t) {
-    let x0 = src0[srcOffset0 + 0], y0 = src0[srcOffset0 + 1], z0 = src0[srcOffset0 + 2], w0 = src0[srcOffset0 + 3];
+    let x02 = src0[srcOffset0 + 0], y02 = src0[srcOffset0 + 1], z0 = src0[srcOffset0 + 2], w0 = src0[srcOffset0 + 3];
     let x1 = src1[srcOffset1 + 0], y1 = src1[srcOffset1 + 1], z1 = src1[srcOffset1 + 2], w1 = src1[srcOffset1 + 3];
-    if (w0 !== w1 || x0 !== x1 || y0 !== y1 || z0 !== z1) {
-      let dot = x0 * x1 + y0 * y1 + z0 * z1 + w0 * w1;
+    if (w0 !== w1 || x02 !== x1 || y02 !== y1 || z0 !== z1) {
+      let dot = x02 * x1 + y02 * y1 + z0 * z1 + w0 * w1;
       if (dot < 0) {
         x1 = -x1;
         y1 = -y1;
@@ -1374,24 +1374,24 @@ var Quaternion = class {
         const sin = Math.sin(theta);
         s = Math.sin(s * theta) / sin;
         t = Math.sin(t * theta) / sin;
-        x0 = x0 * s + x1 * t;
-        y0 = y0 * s + y1 * t;
+        x02 = x02 * s + x1 * t;
+        y02 = y02 * s + y1 * t;
         z0 = z0 * s + z1 * t;
         w0 = w0 * s + w1 * t;
       } else {
-        x0 = x0 * s + x1 * t;
-        y0 = y0 * s + y1 * t;
+        x02 = x02 * s + x1 * t;
+        y02 = y02 * s + y1 * t;
         z0 = z0 * s + z1 * t;
         w0 = w0 * s + w1 * t;
-        const f = 1 / Math.sqrt(x0 * x0 + y0 * y0 + z0 * z0 + w0 * w0);
-        x0 *= f;
-        y0 *= f;
+        const f = 1 / Math.sqrt(x02 * x02 + y02 * y02 + z0 * z0 + w0 * w0);
+        x02 *= f;
+        y02 *= f;
         z0 *= f;
         w0 *= f;
       }
     }
-    dst[dstOffset] = x0;
-    dst[dstOffset + 1] = y0;
+    dst[dstOffset] = x02;
+    dst[dstOffset + 1] = y02;
     dst[dstOffset + 2] = z0;
     dst[dstOffset + 3] = w0;
   }
@@ -1409,18 +1409,18 @@ var Quaternion = class {
    * @see {@link Quaternion#multiplyQuaternions}.
    */
   static multiplyQuaternionsFlat(dst, dstOffset, src0, srcOffset0, src1, srcOffset1) {
-    const x0 = src0[srcOffset0];
-    const y0 = src0[srcOffset0 + 1];
+    const x02 = src0[srcOffset0];
+    const y02 = src0[srcOffset0 + 1];
     const z0 = src0[srcOffset0 + 2];
     const w0 = src0[srcOffset0 + 3];
     const x1 = src1[srcOffset1];
     const y1 = src1[srcOffset1 + 1];
     const z1 = src1[srcOffset1 + 2];
     const w1 = src1[srcOffset1 + 3];
-    dst[dstOffset] = x0 * w1 + w0 * x1 + y0 * z1 - z0 * y1;
-    dst[dstOffset + 1] = y0 * w1 + w0 * y1 + z0 * x1 - x0 * z1;
-    dst[dstOffset + 2] = z0 * w1 + w0 * z1 + x0 * y1 - y0 * x1;
-    dst[dstOffset + 3] = w0 * w1 - x0 * x1 - y0 * y1 - z0 * z1;
+    dst[dstOffset] = x02 * w1 + w0 * x1 + y02 * z1 - z0 * y1;
+    dst[dstOffset + 1] = y02 * w1 + w0 * y1 + z0 * x1 - x02 * z1;
+    dst[dstOffset + 2] = z0 * w1 + w0 * z1 + x02 * y1 - y02 * x1;
+    dst[dstOffset + 3] = w0 * w1 - x02 * x1 - y02 * y1 - z0 * z1;
     return dst;
   }
   /**
@@ -1858,9 +1858,9 @@ var Quaternion = class {
   random() {
     const theta1 = 2 * Math.PI * Math.random();
     const theta2 = 2 * Math.PI * Math.random();
-    const x0 = Math.random();
-    const r1 = Math.sqrt(1 - x0);
-    const r2 = Math.sqrt(x0);
+    const x02 = Math.random();
+    const r1 = Math.sqrt(1 - x02);
+    const r2 = Math.sqrt(x02);
     return this.set(
       r1 * Math.sin(theta1),
       r1 * Math.cos(theta1),
@@ -17037,12 +17037,12 @@ function cubicBezierSlope(s, p0, p1, p2, p3) {
   const k = 1 - s;
   return 3 * k * k * (p1 - p0) + 6 * k * s * (p2 - p1) + 3 * s * s * (p3 - p2);
 }
-function solveBezierParameter(x, x0, x1, x2, x3) {
-  let s = (x - x0) / (x3 - x0);
+function solveBezierParameter(x, x02, x1, x2, x3) {
+  let s = (x - x02) / (x3 - x02);
   for (let i = 0; i < 8; i++) {
-    const error2 = cubicBezier(s, x0, x1, x2, x3) - x;
+    const error2 = cubicBezier(s, x02, x1, x2, x3) - x;
     if (Math.abs(error2) < 1e-10) break;
-    const slope = cubicBezierSlope(s, x0, x1, x2, x3);
+    const slope = cubicBezierSlope(s, x02, x1, x2, x3);
     if (Math.abs(slope) < 1e-10) break;
     s = Math.max(0, Math.min(1, s - error2 / slope));
   }
@@ -19679,11 +19679,11 @@ var PropertyBinding = class _PropertyBinding {
    * @param {?Object} [parsedPath] - The parsed path.
    * @return {PropertyBinding|Composite} The created property binding or composite.
    */
-  static create(root, path, parsedPath) {
-    if (!(root && root.isAnimationObjectGroup)) {
-      return new _PropertyBinding(root, path, parsedPath);
+  static create(root2, path, parsedPath) {
+    if (!(root2 && root2.isAnimationObjectGroup)) {
+      return new _PropertyBinding(root2, path, parsedPath);
     } else {
-      return new _PropertyBinding.Composite(root, path, parsedPath);
+      return new _PropertyBinding.Composite(root2, path, parsedPath);
     }
   }
   /**
@@ -19750,17 +19750,17 @@ var PropertyBinding = class _PropertyBinding {
    * @param {string|number} nodeName - The name of the node.
    * @return {?Object} The found node. Returns `null` if no object was found.
    */
-  static findNode(root, nodeName) {
-    if (nodeName === void 0 || nodeName === "" || nodeName === "." || nodeName === -1 || nodeName === root.name || nodeName === root.uuid) {
-      return root;
+  static findNode(root2, nodeName) {
+    if (nodeName === void 0 || nodeName === "" || nodeName === "." || nodeName === -1 || nodeName === root2.name || nodeName === root2.uuid) {
+      return root2;
     }
-    if (root.skeleton) {
-      const bone = root.skeleton.getBoneByName(nodeName);
+    if (root2.skeleton) {
+      const bone = root2.skeleton.getBoneByName(nodeName);
       if (bone !== void 0) {
         return bone;
       }
     }
-    if (root.children) {
+    if (root2.children) {
       const searchNodeSubtree = function(children) {
         for (let i = 0; i < children.length; i++) {
           const childNode = children[i];
@@ -19772,7 +19772,7 @@ var PropertyBinding = class _PropertyBinding {
         }
         return null;
       };
-      const subTreeNode = searchNodeSubtree(root.children);
+      const subTreeNode = searchNodeSubtree(root2.children);
       if (subTreeNode) {
         return subTreeNode;
       }
@@ -26124,7 +26124,7 @@ function WebGLState(gl, extensions) {
       },
       setTest: function(depthTest) {
         if (depthTest) {
-          enable(gl.DEPTH_TEST);
+          enable2(gl.DEPTH_TEST);
         } else {
           disable(gl.DEPTH_TEST);
         }
@@ -26204,7 +26204,7 @@ function WebGLState(gl, extensions) {
       setTest: function(stencilTest) {
         if (!locked) {
           if (stencilTest) {
-            enable(gl.STENCIL_TEST);
+            enable2(gl.STENCIL_TEST);
           } else {
             disable(gl.STENCIL_TEST);
           }
@@ -26321,13 +26321,13 @@ function WebGLState(gl, extensions) {
   colorBuffer.setClear(0, 0, 0, 1);
   depthBuffer.setClear(1);
   stencilBuffer.setClear(0);
-  enable(gl.DEPTH_TEST);
+  enable2(gl.DEPTH_TEST);
   depthBuffer.setFunc(LessEqualDepth);
   setFlipSided(false);
   setCullFace(CullFaceBack);
-  enable(gl.CULL_FACE);
+  enable2(gl.CULL_FACE);
   setBlending(NoBlending);
-  function enable(id) {
+  function enable2(id) {
     if (enabledCapabilities[id] !== true) {
       gl.enable(id);
       enabledCapabilities[id] = true;
@@ -26421,7 +26421,7 @@ function WebGLState(gl, extensions) {
       return;
     }
     if (currentBlendingEnabled === false) {
-      enable(gl.BLEND);
+      enable2(gl.BLEND);
       currentBlendingEnabled = true;
     }
     if (blending !== CustomBlending) {
@@ -26503,7 +26503,7 @@ function WebGLState(gl, extensions) {
     currentPremultipledAlpha = false;
   }
   function setMaterial(material, frontFaceCW) {
-    material.side === DoubleSide ? disable(gl.CULL_FACE) : enable(gl.CULL_FACE);
+    material.side === DoubleSide ? disable(gl.CULL_FACE) : enable2(gl.CULL_FACE);
     let flipSided = material.side === BackSide;
     if (frontFaceCW) flipSided = !flipSided;
     setFlipSided(flipSided);
@@ -26520,7 +26520,7 @@ function WebGLState(gl, extensions) {
       stencilBuffer.setOp(material.stencilFail, material.stencilZFail, material.stencilZPass);
     }
     setPolygonOffset(material.polygonOffset, material.polygonOffsetFactor, material.polygonOffsetUnits);
-    material.alphaToCoverage === true ? enable(gl.SAMPLE_ALPHA_TO_COVERAGE) : disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    material.alphaToCoverage === true ? enable2(gl.SAMPLE_ALPHA_TO_COVERAGE) : disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   }
   function setFlipSided(flipSided) {
     if (currentFlipSided !== flipSided) {
@@ -26534,7 +26534,7 @@ function WebGLState(gl, extensions) {
   }
   function setCullFace(cullFace) {
     if (cullFace !== CullFaceNone) {
-      enable(gl.CULL_FACE);
+      enable2(gl.CULL_FACE);
       if (cullFace !== currentCullFace) {
         if (cullFace === CullFaceBack) {
           gl.cullFace(gl.BACK);
@@ -26557,7 +26557,7 @@ function WebGLState(gl, extensions) {
   }
   function setPolygonOffset(polygonOffset, factor, units) {
     if (polygonOffset) {
-      enable(gl.POLYGON_OFFSET_FILL);
+      enable2(gl.POLYGON_OFFSET_FILL);
       if (currentPolygonOffsetFactor !== factor || currentPolygonOffsetUnits !== units) {
         currentPolygonOffsetFactor = factor;
         currentPolygonOffsetUnits = units;
@@ -26573,7 +26573,7 @@ function WebGLState(gl, extensions) {
   }
   function setScissorTest(scissorTest) {
     if (scissorTest) {
-      enable(gl.SCISSOR_TEST);
+      enable2(gl.SCISSOR_TEST);
     } else {
       disable(gl.SCISSOR_TEST);
     }
@@ -26815,7 +26815,7 @@ function WebGLState(gl, extensions) {
       depth: depthBuffer,
       stencil: stencilBuffer
     },
-    enable,
+    enable: enable2,
     disable,
     bindFramebuffer,
     drawBuffers,
@@ -33395,12 +33395,12 @@ function boardAtlas() {
     const wa = g.measureText(bd.a).width;
     g.font = "bold 30px Arial, sans-serif";
     const wb = g.measureText(bd.b).width;
-    const x0 = (W - wa - wb - 18) / 2;
+    const x02 = (W - wa - wb - 18) / 2;
     g.font = "italic bold 50px Arial Black, Arial, sans-serif";
-    g.fillText(bd.a, x0, y + H / 2 - 2);
+    g.fillText(bd.a, x02, y + H / 2 - 2);
     g.fillStyle = bd.ac;
     g.font = "bold 30px Arial, sans-serif";
-    g.fillText(bd.b, x0 + wa + 18, y + H / 2);
+    g.fillText(bd.b, x02 + wa + 18, y + H / 2);
   });
   const t = tex(c, false);
   return t;
@@ -34262,8 +34262,8 @@ function buildStadium(scene2, Q2) {
   const shirts = [14034984, 2384864, 16053492, 15910943, 2763306, 4028986, 8011146, 14711332, 5932984, 9116962, 14342874];
   const skins = [15845544, 14263682, 11893333, 9066038, 16045758];
   crowd.forEach((c, i) => {
-    const rot = c.side === 0 ? c.rot - Math.PI / 2 : c.side > 0 ? 0 : Math.PI;
-    q.setFromAxisAngle(up, rot + (Math.random() - 0.5) * 0.4);
+    const rot2 = c.side === 0 ? c.rot - Math.PI / 2 : c.side > 0 ? 0 : Math.PI;
+    q.setFromAxisAngle(up, rot2 + (Math.random() - 0.5) * 0.4);
     const sc2 = 0.9 + Math.random() * 0.2;
     sv.set(sc2, sc2, sc2);
     if (c.side === 0 && c.x < -HALF && pitCut(c.x, c.z)) sv.set(0, 0, 0);
@@ -37104,10 +37104,10 @@ async function loadBikeAsset(url = "bike.glb", ms = 8e3) {
       })
     ]);
     clearTimeout(timer);
-    const root = gltf.scene.getObjectByName("speedway_bike");
-    if (!root) throw new Error("no speedway_bike node");
+    const root2 = gltf.scene.getObjectByName("speedway_bike");
+    if (!root2) throw new Error("no speedway_bike node");
     const lv = {};
-    for (const L2 of root.children) {
+    for (const L2 of root2.children) {
       lv[L2.name] = {};
       for (const P3 of L2.children) lv[L2.name][P3.name.replace(/_\d+$/, "")] = { at: P3.position.clone(), parts: P3.children.filter((c) => c.isMesh).map((c) => ({ cls: c.name.split("_")[1], geo: c.geometry })) };
     }
@@ -37221,9 +37221,9 @@ function makeBikeModel(rider) {
     white: new MeshLambertMaterial({ color: 15921906 }),
     visor: new MeshLambertMaterial({ color: 855309 })
   };
-  const root = new Group();
+  const root2 = new Group();
   const lean = new Group();
-  root.add(lean);
+  root2.add(lean);
   const shadowParts = [];
   const add = (parent, geo, mat, x, y, z, rz = 0) => {
     const m2 = new Mesh(geo, mat);
@@ -37327,10 +37327,10 @@ function makeBikeModel(rider) {
   const blob = new Mesh(new PlaneGeometry(2.3, 1), new MeshBasicMaterial({ map: blobT, color: 0, transparent: true, opacity: 0.45, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2;
   blob.position.y = 0.03;
-  root.add(blob);
+  root2.add(blob);
   for (const m2 of shadowParts) m2.castShadow = true;
   const head = [helmet, visor, peak, bib];
-  const m = { root, lean, fork, rearW, frontW, limbs, bootL, bootR, blob, torso, head, legOut: 0, mats, fit: F5, bikeMats, teamKey: void 0, is3d: use3d };
+  const m = { root: root2, lean, fork, rearW, frontW, limbs, bootL, bootR, blob, torso, head, legOut: 0, mats, fit: F5, bikeMats, teamKey: void 0, is3d: use3d };
   if (use3d) setBikeTeam(m, null);
   return m;
 }
@@ -37831,19 +37831,19 @@ function makeTrophy() {
   return t;
 }
 function buildPodium(scene2) {
-  const root = new Group();
-  root.visible = false;
-  scene2.add(root);
+  const root2 = new Group();
+  root2.visible = false;
+  scene2.add(root2);
   const stage = new Mesh(new BoxGeometry(8.6, 0.12, 3.4), new MeshLambertMaterial({ color: 9116962 }));
   stage.position.set(CX, 0.06, CZ);
-  root.add(stage);
+  root2.add(stage);
   const steps = STEP.map(([dx, h, band], i) => {
     const plate = canvasTex(512, 384);
     const side = new MeshLambertMaterial({ color: 15329764, emissive: 2763306 });
     const front = new MeshBasicMaterial({ map: plate.t });
     const m = new Mesh(new BoxGeometry(2, h, 1.6), [side, side, side, side, side, front]);
     m.position.set(CX + dx, 0.12 + h / 2, CZ);
-    root.add(m);
+    root2.add(m);
     return { m, plate, band, h, x: CX + dx, place: i + 1 };
   });
   const ban = canvasTex(2048, 256);
@@ -37860,17 +37860,17 @@ function buildPodium(scene2) {
   const banner = new Mesh(new PlaneGeometry(11, 1.4), new MeshBasicMaterial({ map: ban.t }));
   banner.position.set(CX, 6.3, CZ + 2.3);
   banner.rotation.y = Math.PI;
-  root.add(banner);
+  root2.add(banner);
   const postMat = new MeshLambertMaterial({ color: 10133928 });
   for (const s of [-1, 1]) {
     const p = new Mesh(new BoxGeometry(0.16, 7, 0.16), postMat);
     p.position.set(CX + s * 5.6, 3.5, CZ + 2.35);
-    root.add(p);
+    root2.add(p);
   }
   const figs = [0, 1, 2].map((i) => {
     const f = makeFigure();
     f.g.position.set(steps[i].x, 0.12 + steps[i].h, CZ - 0.1);
-    root.add(f.g);
+    root2.add(f.g);
     return f;
   });
   const trophy = makeTrophy();
@@ -37891,7 +37891,7 @@ function buildPodium(scene2) {
   tag.scale.set(1.7, 0.42, 1);
   tag.renderOrder = 10;
   tag.visible = false;
-  root.add(tag);
+  root2.add(tag);
   const ptag = (label, bar) => {
     const c = canvasTex(256, 128);
     c.g.fillStyle = "rgba(12,14,18,0.85)";
@@ -37907,7 +37907,7 @@ function buildPodium(scene2) {
     sp.scale.set(0.9, 0.45, 1);
     sp.renderOrder = 10;
     sp.visible = false;
-    root.add(sp);
+    root2.add(sp);
     return sp;
   };
   const ptags = [ptag("P1", "#ffcf33"), ptag("P2", "#7fe0ff")];
@@ -37925,7 +37925,7 @@ function buildPodium(scene2) {
   }
   const confetti = new Points(cg, new PointsMaterial({ size: 0.12, vertexColors: true, sizeAttenuation: true }));
   confetti.frustumCulled = false;
-  root.add(confetti);
+  root2.add(confetti);
   const drop = (i, top) => {
     cpos[i * 3] = CX + (Math.random() - 0.5) * 14;
     cpos[i * 3 + 1] = top ? 9 + Math.random() * 3 : 2 + Math.random() * 11;
@@ -37935,7 +37935,7 @@ function buildPodium(scene2) {
   };
   const st = { t: 0, top: [], player: null, playerPlace: 0, pPlaces: [0, 0] };
   const P3 = {
-    root,
+    root: root2,
     get t() {
       return st.t;
     },
@@ -37985,10 +37985,10 @@ function buildPodium(scene2) {
         tag.position.set(s.x, 0.12 + s.h + (st.playerPlace === 1 ? 3.45 : 2.5), CZ - 0.1);
       }
       for (let i = 0; i < N; i++) drop(i, false);
-      root.visible = true;
+      root2.visible = true;
     },
     hide() {
-      root.visible = false;
+      root2.visible = false;
     },
     // the riders celebrate, confetti falls, and the camera pushes in round the podium
     update(dt, camera3) {
@@ -38037,7 +38037,7 @@ function buildPodium(scene2) {
     // for the tests: what is on the podium
     state() {
       return {
-        visible: root.visible,
+        visible: root2.visible,
         t: st.t,
         title: PODIUM_TITLE,
         riders: st.top.map((e, i) => ({ place: i + 1, name: e.name, no: e.no, helmet: "#" + figs[i].mats.helmet.color.getHexString(), height: steps[i].h })),
@@ -38274,6 +38274,182 @@ var Audio2 = class {
   }
 };
 
+// src/touch.js
+var DEAD_PX = 6;
+var FULL_PX = 70;
+var touch = {
+  on: false,
+  // touch mode (body.touch)
+  thr: false,
+  // throttle finger down
+  steer: 0,
+  // -1..1, left + (the game's convention), 0 when no steering finger
+  steerHeld: false
+};
+var onListeners = [];
+function onTouchMode(fn) {
+  onListeners.push(fn);
+  if (touch.on) fn();
+}
+var tapKey = null;
+function setTapKey(fn) {
+  tapKey = fn;
+}
+function enable() {
+  if (touch.on) return;
+  touch.on = true;
+  document.body.classList.add("touch");
+  for (const fn of onListeners) fn();
+}
+function touchLikely() {
+  try {
+    return window.matchMedia("(pointer: coarse)").matches;
+  } catch (e) {
+    return false;
+  }
+}
+var root = document.createElement("div");
+root.id = "touchCtl";
+root.className = "hidden";
+root.innerHTML = '<div id="tSteer"><div id="tBase"><span class="tArrow l">&#9664;</span><span class="tSteerLab">STEER</span><span class="tArrow r">&#9654;</span></div><div id="tKnob"></div></div><div id="tThr"><span>THROTTLE</span></div><button type="button" id="tPause" class="tBtn">PAUSE</button><button type="button" id="tCam" class="tBtn">CAMERA</button><button type="button" id="tSkip" class="tBtn wide hidden">OUT OF THIS HEAT &middot; TAP TO SKIP TO THE RESULT</button><button type="button" id="tPitX" class="tBtn wide hidden">TAP TO GO STRAIGHT TO THE PITS</button>';
+document.body.appendChild(root);
+var rot = document.createElement("div");
+rot.id = "rotateMsg";
+rot.innerHTML = '<div class="rotIcon">&#x21bb;</div><div>Turn your phone sideways</div><div class="rotSub">Dolomite Dash plays in landscape</div>';
+document.body.appendChild(rot);
+var $ = (id) => document.getElementById(id);
+var steerEl = $("tSteer");
+var baseEl = $("tBase");
+var knobEl = $("tKnob");
+var thrEl = $("tThr");
+var thrId = null;
+thrEl.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  enable();
+  thrId = e.pointerId;
+  touch.thr = true;
+  thrEl.classList.add("down");
+  try {
+    thrEl.setPointerCapture(e.pointerId);
+  } catch (err) {
+  }
+});
+var thrUp = (e) => {
+  if (e.pointerId !== thrId) return;
+  thrId = null;
+  touch.thr = false;
+  thrEl.classList.remove("down");
+};
+thrEl.addEventListener("pointerup", thrUp);
+thrEl.addEventListener("pointercancel", thrUp);
+thrEl.addEventListener("lostpointercapture", thrUp);
+var stId = null;
+var x0 = 0;
+var y0 = 0;
+function placeKnob(dx) {
+  const c = Math.max(-FULL_PX, Math.min(FULL_PX, dx));
+  knobEl.style.transform = `translate(${x0 + c}px, ${y0}px)`;
+  baseEl.style.transform = `translate(${x0}px, ${y0}px)`;
+}
+steerEl.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  enable();
+  if (stId !== null) return;
+  stId = e.pointerId;
+  const r = steerEl.getBoundingClientRect();
+  x0 = e.clientX - r.left;
+  y0 = e.clientY - r.top;
+  touch.steerHeld = true;
+  touch.steer = 0;
+  steerEl.classList.add("held");
+  placeKnob(0);
+  try {
+    steerEl.setPointerCapture(e.pointerId);
+  } catch (err) {
+  }
+});
+steerEl.addEventListener("pointermove", (e) => {
+  if (e.pointerId !== stId) return;
+  const r = steerEl.getBoundingClientRect();
+  const dx = e.clientX - r.left - x0, a = Math.abs(dx);
+  const v = a <= DEAD_PX ? 0 : Math.min(1, (a - DEAD_PX) / (FULL_PX - DEAD_PX));
+  touch.steer = -Math.sign(dx) * v;
+  placeKnob(dx);
+});
+var stUp = (e) => {
+  if (e.pointerId !== stId) return;
+  stId = null;
+  touch.steerHeld = false;
+  touch.steer = 0;
+  steerEl.classList.remove("held");
+  baseEl.style.transform = "";
+  knobEl.style.transform = "";
+};
+steerEl.addEventListener("pointerup", stUp);
+steerEl.addEventListener("pointercancel", stUp);
+steerEl.addEventListener("lostpointercapture", stUp);
+function touchStick() {
+  const v = touch.steer;
+  if (!v) return 0;
+  const dz = TUNE.padDeadZone;
+  return Math.sign(v) * (dz + Math.abs(v) * (1 - dz));
+}
+var keyBtn = (id, code) => $(id).addEventListener("click", (e) => {
+  e.preventDefault();
+  if (tapKey) tapKey(code);
+});
+keyBtn("tPause", "KeyP");
+keyBtn("tCam", "KeyC");
+keyBtn("tSkip", "Enter");
+keyBtn("tPitX", "KeyX");
+for (const b of root.querySelectorAll("button")) b.addEventListener("mousedown", (e) => e.preventDefault());
+var last = {};
+function cls(el, name, on) {
+  const k = el.id + name;
+  if (last[k] !== on) {
+    last[k] = on;
+    el.classList.toggle(name, on);
+  }
+}
+function touchUpdate({ drive, hub, skip, pitX }) {
+  const show = touch.on && drive;
+  cls(root, "hidden", !show);
+  cls(root, "hub", !!hub);
+  cls($("tSkip"), "hidden", !(show && skip));
+  cls($("tPitX"), "hidden", !(show && pitX));
+  if (!show) {
+    if (touch.thr) {
+      touch.thr = false;
+      thrId = null;
+      thrEl.classList.remove("down");
+    }
+    if (touch.steerHeld || touch.steer) {
+      stId = null;
+      touch.steerHeld = false;
+      touch.steer = 0;
+      steerEl.classList.remove("held");
+    }
+  }
+}
+if (touchLikely()) enable();
+window.addEventListener("touchstart", enable, { capture: true, passive: true });
+window.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "touch") enable();
+}, { capture: true, passive: true });
+document.addEventListener("contextmenu", (e) => {
+  if (touch.on) e.preventDefault();
+});
+document.addEventListener("gesturestart", (e) => {
+  if (touch.on) e.preventDefault();
+});
+var lastEnd = 0;
+document.addEventListener("touchend", (e) => {
+  if (!touch.on) return;
+  const now = performance.now();
+  if (e.cancelable && now - lastEnd < 300 && !e.target.closest("button, .rCard, .gateBox, #podium, #qualTag")) e.preventDefault();
+  lastEnd = now;
+}, { passive: false });
+
 // src/input.js
 var down = /* @__PURE__ */ new Set();
 var hit = /* @__PURE__ */ new Set();
@@ -38346,6 +38522,8 @@ var input = {
     out.keySteer = (down.has("KeyA") || down.has("ArrowLeft") ? 1 : 0) - (down.has("KeyD") || down.has("ArrowRight") ? 1 : 0);
     out.padThr = pad.rt;
     out.padSteer = -pad.lx;
+    if (touch.thr) out.keyThr = 1;
+    if (touch.steerHeld && Math.abs(touchStick()) >= Math.abs(out.padSteer)) out.padSteer = touchStick();
     return out;
   },
   up: () => hit.has("ArrowUp") || padHit(BTN.UP),
@@ -38421,12 +38599,12 @@ function shapeControls(c, raw, dt, resp, out = {}) {
 }
 
 // src/hud.js
-var $ = (id) => document.getElementById(id);
+var $2 = (id) => document.getElementById(id);
 var cache = {};
 function setText(id, s) {
   if (cache[id] !== s) {
     cache[id] = s;
-    $(id).textContent = s;
+    $2(id).textContent = s;
   }
 }
 function fmtTime(t) {
@@ -38438,10 +38616,10 @@ var ORD = ["1st", "2nd", "3rd", "4th"];
 var ordinal = (n) => ORD[n - 1] || `${n}th`;
 var hud = {
   show(on) {
-    $("hud").classList.toggle("hidden", !on);
+    $2("hud").classList.toggle("hidden", !on);
   },
   screen(id, on) {
-    $(id).classList.toggle("hidden", !on);
+    $2(id).classList.toggle("hidden", !on);
   },
   // Round 4: the main menu. m = { team, riders (the side's eight), chosen (rider id), level, choice,
   // focus: { row: 0 side | 1, 2 riders | 3 difficulty | 4 the two start buttons, col } }
@@ -38450,7 +38628,7 @@ var hud = {
       b.classList.toggle("sel", b.dataset.team === m.team);
       b.classList.toggle("focus", m.focus.row === 0 && m.focus.col === i);
     });
-    const box2 = $("riderCards");
+    const box2 = $2("riderCards");
     if (box2.dataset.team !== m.team) {
       box2.dataset.team = m.team;
       box2.textContent = "";
@@ -38474,8 +38652,8 @@ var hud = {
     });
     const lv = LEVELS.find((l) => l.id === m.level);
     setText("diffHelp", lv ? `${lv.name}: ${lv.help}` : "");
-    $("meetBtn").classList.toggle("focus", m.focus.row === 4 && m.focus.col === 0);
-    $("quickBtn").classList.toggle("focus", m.focus.row === 4 && m.focus.col === 1);
+    $2("meetBtn").classList.toggle("focus", m.focus.row === 4 && m.focus.col === 0);
+    $2("quickBtn").classList.toggle("focus", m.focus.row === 4 && m.focus.col === 1);
     setText("choiceLine", m.choice);
   },
   quality(name) {
@@ -38484,18 +38662,18 @@ var hud = {
   camera(name) {
     setText("camTag", `${name} CAM \xB7 C`);
   },
-  banner(text, sub = "", cls = "") {
-    const b = $("banner");
+  banner(text, sub = "", cls2 = "") {
+    const b = $2("banner");
     if (!text) {
       b.classList.add("hidden");
       return;
     }
-    b.className = cls;
-    $("bannerText").textContent = text;
-    $("bannerSub").textContent = sub;
+    b.className = cls2;
+    $2("bannerText").textContent = text;
+    $2("bannerSub").textContent = sub;
   },
   gateHint(text) {
-    $("gateHint").classList.toggle("hidden", !text);
+    $2("gateHint").classList.toggle("hidden", !text);
     if (text) setText("gateHint", text);
   },
   race(race2, me) {
@@ -38507,7 +38685,7 @@ var hud = {
     const html = rows.join("");
     if (cache.pos !== html) {
       cache.pos = html;
-      $("posTable").innerHTML = html;
+      $2("posTable").innerHTML = html;
     }
     const lapR = me || race2.order[0];
     const lap = lapR ? lapR.finished ? LAPS : lapR.laps : 1;
@@ -38518,10 +38696,10 @@ var hud = {
     setText("heatTag", race2.label || "");
     const r = me || lapR;
     setText("speedNum", String(Math.round((r ? r.v : 0) * 3.6)));
-    $("thrFill").style.width = `${Math.round((r ? r.t : 0) * 100)}%`;
+    $2("thrFill").style.width = `${Math.round((r ? r.t : 0) * 100)}%`;
     const deg = Math.abs(r ? r.beta : 0) * 180 / Math.PI;
     const k = Math.min(1, deg / 60);
-    const mark = $("slideMark");
+    const mark = $2("slideMark");
     mark.style.left = `calc(${(k * 100).toFixed(1)}% - 2px)`;
     const hot = !!(me && me.bike && (me.bike.wobT > 0 || me.bike.wob > 0.6));
     const b = me && me.bike;
@@ -38542,7 +38720,7 @@ var hud = {
   resultsFrame(title, btn, help) {
     setText("resTitle", title);
     setText("menuBtn", btn);
-    $("resHelp").innerHTML = help;
+    $2("resHelp").innerHTML = help;
   },
   results(rows) {
     let h = "<table><tr><th>POS</th><th>RIDER</th><th>TIME</th><th>PTS</th></tr>";
@@ -38551,28 +38729,28 @@ var hud = {
       h += `<tr class="${r.player ? r.pn === 2 ? "me2" : "me" : ""}"><td>${pos}</td><td style="text-align:left"><span class="chip" style="background:${r.color}"></span>${r.name}${r.player ? r.pn ? ` (P${r.pn})` : " (you)" : ""}${r.team ? `<span class="team">${r.team}</span>` : ""}</td><td>${r.time != null ? fmtTime(r.time) : "--"}</td><td class="pts">${r.pts}</td></tr>`;
     });
     h += "</table>";
-    $("resTable").innerHTML = h;
+    $2("resTable").innerHTML = h;
   },
   // ---------------------------------------------------------------- Round 5: the meeting screens
   pauseMode(meeting2) {
-    $("pauseText").innerHTML = meeting2 ? "P or Esc to carry on &middot; R to restart this heat &middot; Q (controller B): abandon the meeting" : "P or Esc to carry on &middot; R to restart the heat &middot; Q (controller B) for the main menu";
+    $2("pauseText").innerHTML = meeting2 ? "P or Esc to carry on &middot; R to restart this heat &middot; Q (controller B): abandon the meeting" : "P or Esc to carry on &middot; R to restart the heat &middot; Q (controller B) for the main menu";
     setText("pauseQuit", meeting2 ? "ABANDON MEETING" : "MAIN MENU");
   },
   confirmFocus(sel) {
-    $("cfNo").classList.toggle("focus", sel === 0);
-    $("cfYes").classList.toggle("focus", sel === 1);
+    $2("cfNo").classList.toggle("focus", sel === 0);
+    $2("cfYes").classList.toggle("focus", sel === 1);
   },
   // the programme draw: m = the Meeting
   draw(m) {
     const p = m.player;
-    $("drawSub").textContent = `B&B SPEEDWAY PARK \xB7 ${m.level.toUpperCase()} \xB7 16 riders, 20 heats, then the ${SEMI_NAME.toLowerCase()} and the ${FINAL_NAME}. Numbers drawn at random.`;
-    $("drawList").innerHTML = m.entries.map((e) => `<div class="drawItem${meCls(m, e, " ")}"><span class="dNo">${e.no}</span>${esc(e.name)}<span class="dTeam ${e.team}-t">${TEAMS[e.team].short}</span></div>`).join("");
+    $2("drawSub").textContent = `B&B SPEEDWAY PARK \xB7 ${m.level.toUpperCase()} \xB7 16 riders, 20 heats, then the ${SEMI_NAME.toLowerCase()} and the ${FINAL_NAME}. Numbers drawn at random.`;
+    $2("drawList").innerHTML = m.entries.map((e) => `<div class="drawItem${meCls(m, e, " ")}"><span class="dNo">${e.no}</span>${esc(e.name)}<span class="dTeam ${e.team}-t">${TEAMS[e.team].short}</span></div>`).join("");
     if (m.player2) {
-      $("drawYou").innerHTML = m.humans.map((e, k) => `<span class="${k ? "p2c" : ""}">PLAYER ${k + 1}: <b>No. ${e.no}, ${esc(e.name)}</b>, rides ${m.heatsOf(e).map((i) => `heat ${i + 1} (gate ${m.gateOf(e, i) + 1}, ${GATES[m.gateOf(e, i)].helmetName.toLowerCase()})`).join(", ")}.</span>`).join("<br>");
+      $2("drawYou").innerHTML = m.humans.map((e, k) => `<span class="${k ? "p2c" : ""}">PLAYER ${k + 1}: <b>No. ${e.no}, ${esc(e.name)}</b>, rides ${m.heatsOf(e).map((i) => `heat ${i + 1} (gate ${m.gateOf(e, i) + 1}, ${GATES[m.gateOf(e, i)].helmetName.toLowerCase()})`).join(", ")}.</span>`).join("<br>");
     } else if (p) {
       const rides = m.playerHeats().map((i) => `heat ${i + 1} (gate ${m.playerGateIn(i) + 1}, ${GATES[m.playerGateIn(i)].helmetName.toLowerCase()})`);
-      $("drawYou").innerHTML = `You are <b>No. ${p.no}, ${esc(p.name)}</b>. Your five rides: ${rides.join(", ")}.`;
-    } else $("drawYou").textContent = "";
+      $2("drawYou").innerHTML = `You are <b>No. ${p.no}, ${esc(p.name)}</b>. Your five rides: ${rides.join(", ")}.`;
+    } else $2("drawYou").textContent = "";
   },
   // the programme between heats. info = { news: [lines], next: html, btn, newHeats: Set of heat indices }
   programme(m, info) {
@@ -38581,10 +38759,10 @@ var hud = {
     let h = "";
     m.heats.forEach((ht, i) => {
       const es = m.heatEntries(i);
-      const cls = ["ph", ht.result ? "run" : "todo"];
-      if (info.newHeats && info.newHeats.has(i)) cls.push("new");
-      if (p && es.includes(p) || m.player2 && es.includes(m.player2)) cls.push("mine");
-      h += `<div class="${cls.join(" ")}"><span class="hNo">H${i + 1}</span>`;
+      const cls2 = ["ph", ht.result ? "run" : "todo"];
+      if (info.newHeats && info.newHeats.has(i)) cls2.push("new");
+      if (p && es.includes(p) || m.player2 && es.includes(m.player2)) cls2.push("mine");
+      h += `<div class="${cls2.join(" ")}"><span class="hNo">H${i + 1}</span>`;
       es.forEach((e, g) => {
         const r = ht.result && ht.result.find((x) => x.no === e.no);
         const res = r ? r.place ? `<span class="p">${r.pts}</span>` : `<span class="p x">${r.status}</span>` : "";
@@ -38594,10 +38772,10 @@ var hud = {
     });
     h += `<div class="ph ko">${SEMI_NAME}: 3rd to 6th on points, the first two go through (no points)</div>`;
     h += `<div class="ph ko">${FINAL_NAME}: the top 2 on points and the semi's first two</div>`;
-    $("progHeats").innerHTML = h;
-    $("progTable").innerHTML = pointsTable(m, true);
-    $("progNews").innerHTML = info.news.length ? info.news.join("<br>") : "&nbsp;";
-    $("progNext").innerHTML = info.next;
+    $2("progHeats").innerHTML = h;
+    $2("progTable").innerHTML = pointsTable(m, true);
+    $2("progNews").innerHTML = info.news.length ? info.news.join("<br>") : "&nbsp;";
+    $2("progNext").innerHTML = info.next;
     setText("progBtn", info.btn);
   },
   // gate choice for a knockout race. k = the knockout ({ name, choosers, gates }), sel = the gate the cursor is on, done = all chosen
@@ -38605,31 +38783,31 @@ var hud = {
     setText("gatesTitle", k.name);
     const st = m.standings();
     const now = m.player2 ? m.humanChoosing(k) : null;
-    $("gatesSub").textContent = done ? "All four gates chosen. Off to the tapes." : now ? `PLAYER ${m.pnOf(now)} (${now.name}): choose your gate with your own controller or keys. Gate 1 is the inside.` : "Choose your gate. Gate 1 is the inside.";
+    $2("gatesSub").textContent = done ? "All four gates chosen. Off to the tapes." : now ? `PLAYER ${m.pnOf(now)} (${now.name}): choose your gate with your own controller or keys. Gate 1 is the inside.` : "Choose your gate. Gate 1 is the inside.";
     const ORD2 = ["1st", "2nd", "3rd", "4th"];
-    $("gatesOrder").innerHTML = k.choosers.map((c, i) => {
+    $2("gatesOrder").innerHTML = k.choosers.map((c, i) => {
       const g = k.gates.indexOf(c);
       const why = k.kind === "final" && i >= 2 ? `semi-final ${i === 2 ? "winner" : "runner-up"}` : `${ordinalN(st.indexOf(c) + 1)} on points, ${c.pts} pts`;
       const what = g >= 0 ? `gate ${g + 1} (${GATES[g].helmetName.toLowerCase()})` : m.player2 ? c === now ? "<b>choosing now</b>" : "chooses later" : c === m.player ? "<b>your choice now</b>" : "chooses after you";
       return `<div class="${meCls(m, c, "")}">${ORD2[i]} choice: ${esc(c.name)}${tagOf(m, c)} \xB7 ${why} \xB7 ${what}</div>`;
     }).join("");
-    $("gatesRow").innerHTML = GATES.map((G, g) => {
+    $2("gatesRow").innerHTML = GATES.map((G, g) => {
       const who = k.gates[g];
-      const cls = ["gateBox"];
+      const cls2 = ["gateBox"];
       const hum = who && (who === m.player || m.player2 && who === m.player2);
-      if (who && !hum) cls.push("taken");
-      if (hum) cls.push(who === m.player ? "mine" : "mine2");
-      if (!done && !who && g === sel) cls.push("focus");
-      return `<div class="${cls.join(" ")}" data-gate="${g}"><div class="gHelm" style="background:${G.helmetCss}"></div><div class="gName">GATE ${g + 1}</div><div class="gWho">${who ? esc(who.name) + tagOf(m, who) : g === 0 ? "inside, free" : g === 3 ? "outside, free" : "free"}</div></div>`;
+      if (who && !hum) cls2.push("taken");
+      if (hum) cls2.push(who === m.player ? "mine" : "mine2");
+      if (!done && !who && g === sel) cls2.push("focus");
+      return `<div class="${cls2.join(" ")}" data-gate="${g}"><div class="gHelm" style="background:${G.helmetCss}"></div><div class="gName">GATE ${g + 1}</div><div class="gWho">${who ? esc(who.name) + tagOf(m, who) : g === 0 ? "inside, free" : g === 3 ? "outside, free" : "free"}</div></div>`;
     }).join("");
-    $("gatesBtn").classList.toggle("hidden", !done);
-    $("gatesBtn").classList.toggle("focus", done);
-    $("gatesHelp").innerHTML = done ? "<b>Enter</b> / <b>A</b> or click: to the tapes &middot; <b>Esc</b> / <b>B</b>: abandon the meeting" : "&larr; &rarr; or the stick: move &middot; <b>Enter</b> / <b>A</b> or click a gate: choose &middot; <b>Esc</b> / <b>B</b>: abandon the meeting";
+    $2("gatesBtn").classList.toggle("hidden", !done);
+    $2("gatesBtn").classList.toggle("focus", done);
+    $2("gatesHelp").innerHTML = done ? "<b>Enter</b> / <b>A</b> or click: to the tapes &middot; <b>Esc</b> / <b>B</b>: abandon the meeting" : "&larr; &rarr; or the stick: move &middot; <b>Enter</b> / <b>A</b> or click a gate: choose &middot; <b>Esc</b> / <b>B</b>: abandon the meeting";
   },
   // the end of the meeting
-  end(m, cls) {
+  end(m, cls2) {
     const f = m.final.order, w = f[0];
-    $("endWinner").innerHTML = `WINNER: <b>${esc(w.name)}</b> (${TEAMS[w.team].name})${m.player2 ? m.pnOf(w) ? ` \xB7 THAT IS PLAYER ${m.pnOf(w)}` : "" : w === m.player ? " \xB7 THAT IS YOU" : ""}`;
+    $2("endWinner").innerHTML = `WINNER: <b>${esc(w.name)}</b> (${TEAMS[w.team].name})${m.player2 ? m.pnOf(w) ? ` \xB7 THAT IS PLAYER ${m.pnOf(w)}` : "" : w === m.player ? " \xB7 THAT IS YOU" : ""}`;
     const fr = m.final.result;
     let h = `<div class="boxHead">${FINAL_NAME}</div><table class="ptab">`;
     f.forEach((e, i) => {
@@ -38644,25 +38822,25 @@ var hud = {
       h += `<tr class="${meCls(m, e, "")}"><td class="n">${r && r.place ? i + 1 : r.status}</td><td>${esc(e.name)}${tagOf(m, e)}</td><td>${i < 2 ? "to the final" : ""}</td></tr>`;
     });
     h += "</table>";
-    $("endFinal").innerHTML = h;
-    $("endTable").innerHTML = `<div class="boxHead">POINTS AFTER 20 HEATS</div>${pointsTable(m, false)}`;
+    $2("endFinal").innerHTML = h;
+    $2("endTable").innerHTML = `<div class="boxHead">POINTS AFTER 20 HEATS</div>${pointsTable(m, false)}`;
     if (m.player2) {
-      $("endYou").innerHTML = m.humans.map((e, k) => `<span class="${k ? "p2c" : ""}">PLAYER ${k + 1}: ${esc(e.name)} finished ${ordinalN(cls.indexOf(e) + 1)} in the meeting, ${e.pts} points from 5 rides.</span>`).join("<br>");
+      $2("endYou").innerHTML = m.humans.map((e, k) => `<span class="${k ? "p2c" : ""}">PLAYER ${k + 1}: ${esc(e.name)} finished ${ordinalN(cls2.indexOf(e) + 1)} in the meeting, ${e.pts} points from 5 rides.</span>`).join("<br>");
     } else if (m.player) {
-      const place = cls.indexOf(m.player) + 1;
-      $("endYou").textContent = `${m.player.name} (you) finished ${ordinalN(place)} in the meeting, ${m.player.pts} points from 5 rides.`;
-    } else $("endYou").textContent = "";
+      const place = cls2.indexOf(m.player) + 1;
+      $2("endYou").textContent = `${m.player.name} (you) finished ${ordinalN(place)} in the meeting, ${m.player.pts} points from 5 rides.`;
+    } else $2("endYou").textContent = "";
   },
   // pause-screen settings: sel 0 = throttle, 1 = steering
   pauseSettings(sel, thr, steer) {
-    $("setThr").classList.toggle("sel", sel === 0);
-    $("setSteer").classList.toggle("sel", sel === 1);
+    $2("setThr").classList.toggle("sel", sel === 0);
+    $2("setSteer").classList.toggle("sel", sel === 1);
     setText("setThrVal", `${thr.toFixed(1)}x`);
     setText("setSteerVal", `${steer.toFixed(1)}x`);
   },
   debug(on, text) {
-    $("debug").classList.toggle("hidden", !on);
-    if (on) $("debug").textContent = text;
+    $2("debug").classList.toggle("hidden", !on);
+    if (on) $2("debug").textContent = text;
   }
 };
 function tagOf(m, e) {
@@ -38683,11 +38861,11 @@ function pointsTable(m, cut) {
   const st = m.standings();
   let h = '<table class="ptab"><tr><th></th><th>NO</th><th>RIDER</th><th>SIDE</th><th>RIDES</th><th>PTS</th><th></th></tr>';
   st.forEach((e, i) => {
-    const cls = [];
+    const cls2 = [];
     const mc = meCls(m, e, "");
-    if (mc) cls.push(mc);
-    if (cut && (i === 2 || i === 6)) cls.push("cut");
-    h += `<tr class="${cls.join(" ")}"><td class="n">${i + 1}</td><td class="n">${e.no}</td><td>${esc(e.name)}${tagOf(m, e)}</td><td class="${e.team}-t">${TEAMS[e.team].short}</td><td class="n">${e.rides}</td><td class="pts">${e.pts}</td><td class="tb">${e.tb && m.heats.every((x) => x.result) ? e.tb : ""}</td></tr>`;
+    if (mc) cls2.push(mc);
+    if (cut && (i === 2 || i === 6)) cls2.push("cut");
+    h += `<tr class="${cls2.join(" ")}"><td class="n">${i + 1}</td><td class="n">${e.no}</td><td>${esc(e.name)}${tagOf(m, e)}</td><td class="${e.team}-t">${TEAMS[e.team].short}</td><td class="n">${e.rides}</td><td class="pts">${e.pts}</td><td class="tb">${e.tb && m.heats.every((x) => x.result) ? e.tb : ""}</td></tr>`;
   });
   return h + "</table>";
 }
@@ -39108,7 +39286,7 @@ var devices = {
 };
 
 // src/hud2p.js
-var $2 = (id) => document.getElementById(id);
+var $3 = (id) => document.getElementById(id);
 var esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 var VIEWS2 = [{ id: "split", name: "SPLIT SCREEN" }, { id: "shared", name: "SHARED TV CAMERA" }];
 function devKeys(id) {
@@ -39128,7 +39306,7 @@ var hud2 = {
   // ---- join: st = { dev: [id or null, id or null], msg }
   join(st) {
     const box2 = (i) => {
-      const el = $2(i === 0 ? "joinP1" : "joinP2"), d = st.dev[i];
+      const el = $3(i === 0 ? "joinP1" : "joinP2"), d = st.dev[i];
       const waiting = !d && (i === 0 || st.dev[0]);
       el.className = `joinBox${d ? " done" : waiting ? " wait" : ""}`;
       let h = `<div class="jP">PLAYER ${i + 1}</div>`;
@@ -39139,13 +39317,13 @@ var hud2 = {
     };
     box2(0);
     box2(1);
-    put($2("joinMsg"), "joinMsg", st.msg ? esc2(st.msg) : "&nbsp;");
+    put($3("joinMsg"), "joinMsg", st.msg ? esc2(st.msg) : "&nbsp;");
   },
   // ---- two-player select. st = { pl: [{ team, pick, focus:{row,col}, ready, dev }], sh: { on, row, col, level, view } }
   sel2(st) {
     st.pl.forEach((p, i) => {
       const other = st.pl[1 - i];
-      const el = $2(i === 0 ? "sel2L" : "sel2R");
+      const el = $3(i === 0 ? "sel2L" : "sel2R");
       el.classList.toggle("ready", p.ready);
       let h = `<div class="sel2P">PLAYER ${i + 1}<span class="dev">${esc2(devices.label(p.dev))}</span></div>`;
       h += '<div class="sel2Teams">' + ["aus", "gbr"].map((t, c) => `<button type="button" class="sel2Team ${t}${p.team === t ? " sel" : ""}${!p.ready && p.focus.row === 0 && p.focus.col === c ? " focus" : ""}" data-p="${i}" data-team="${t}">${TEAMS[t].name}</button>`).join("") + "</div>";
@@ -39161,30 +39339,30 @@ var hud2 = {
       put(el, `sel2${i}`, h);
     });
     const sh = st.sh;
-    $2("sel2Shared").classList.toggle("on", sh.on);
-    put($2("sel2Diff"), "sel2Diff", LEVELS.map((l, c) => `<button type="button" class="sel2Opt${sh.level === l.id ? " sel" : ""}${sh.on && sh.row === 0 && sh.col === c ? " focus" : ""}" data-level="${l.id}">${l.name}</button>`).join(""));
-    put($2("sel2View"), "sel2View", VIEWS2.map((v, c) => `<button type="button" class="sel2Opt${sh.view === v.id ? " sel" : ""}${sh.on && sh.row === 1 && sh.col === c ? " focus" : ""}" data-view="${v.id}">${v.name}</button>`).join(""));
-    $2("meet2Btn").classList.toggle("focus", sh.on && sh.row === 2 && sh.col === 0);
-    $2("quick2Btn").classList.toggle("focus", sh.on && sh.row === 2 && sh.col === 1);
-    put($2("sel2Help"), "sel2Help", sh.on ? "Both ready. Either player: move, choose difficulty, the view, then START MEETING or QUICK RACE &middot; Back: un-ready" : "Both players choose a rider (two riders cannot be the same). The race starts from here once both are ready. Esc / B on the side row: main menu");
+    $3("sel2Shared").classList.toggle("on", sh.on);
+    put($3("sel2Diff"), "sel2Diff", LEVELS.map((l, c) => `<button type="button" class="sel2Opt${sh.level === l.id ? " sel" : ""}${sh.on && sh.row === 0 && sh.col === c ? " focus" : ""}" data-level="${l.id}">${l.name}</button>`).join(""));
+    put($3("sel2View"), "sel2View", VIEWS2.map((v, c) => `<button type="button" class="sel2Opt${sh.view === v.id ? " sel" : ""}${sh.on && sh.row === 1 && sh.col === c ? " focus" : ""}" data-view="${v.id}">${v.name}</button>`).join(""));
+    $3("meet2Btn").classList.toggle("focus", sh.on && sh.row === 2 && sh.col === 0);
+    $3("quick2Btn").classList.toggle("focus", sh.on && sh.row === 2 && sh.col === 1);
+    put($3("sel2Help"), "sel2Help", sh.on ? "Both ready. Either player: move, choose difficulty, the view, then START MEETING or QUICK RACE &middot; Back: un-ready" : "Both players choose a rider (two riders cannot be the same). The race starts from here once both are ready. Esc / B on the side row: main menu");
   },
   // ---- the race HUD. mode: 'split' | 'shared' | 'solo' (one human in a meeting heat: his panels full width)
   layout(mode, soloPn, waitText) {
-    const el = $2("hud2");
+    const el = $3("hud2");
     el.classList.toggle("shared", mode === "shared");
     el.classList.toggle("solo", mode === "solo");
-    $2("h2L").classList.toggle("off", mode === "solo" && soloPn !== 1);
-    $2("h2R").classList.toggle("off", mode === "solo" && soloPn !== 2);
-    $2("h2solo").classList.toggle("hidden", mode !== "solo");
-    if (mode === "solo") $2("h2solo").textContent = waitText || "";
+    $3("h2L").classList.toggle("off", mode === "solo" && soloPn !== 1);
+    $3("h2R").classList.toggle("off", mode === "solo" && soloPn !== 2);
+    $3("h2solo").classList.toggle("hidden", mode !== "solo");
+    if (mode === "solo") $3("h2solo").textContent = waitText || "";
   },
   show(on) {
-    $2("hud2").classList.toggle("hidden", !on);
-    $2("hud").classList.toggle("two", on);
+    $3("hud2").classList.toggle("hidden", !on);
+    $3("hud").classList.toggle("two", on);
   },
   // one player's panels. pn 1 or 2; me: his racer; cam: { name, key }; ban: { text, sub, cls } or null; hint: text
   panel(pn, race2, me, cam3, ban, hint) {
-    const half = $2(pn === 1 ? "h2L" : "h2R");
+    const half = $3(pn === 1 ? "h2L" : "h2R");
     if (!half.firstChild) {
       half.innerHTML = '<div class="h2tag"></div><div class="h2pos"></div><div class="h2lap"><div class="ht"></div><div class="ps"></div><div class="lt"></div><div class="tm"></div><div class="gt"></div></div><div class="h2met"><div class="sp"><b>0</b><span>km/h</span></div><div class="mRow"><span class="lb">THROTTLE</span><div class="bar"><div class="thr"></div></div></div><div class="mRow"><span class="lb">SLIDE</span><div class="bar slideBar"><div class="sm"></div></div></div><div class="hint"></div></div><div class="h2cam"></div><div class="h2ban hidden"><div class="bt"></div><div class="bs"></div></div><div class="h2hint hidden"></div>';
     }
@@ -39240,7 +39418,7 @@ var hud2 = {
   },
   // shared TV camera: the P1 / P2 marker over a bike at screen position (px); null hides it
   mark(pn, xy) {
-    const el = $2(`h2m${pn}`);
+    const el = $3(`h2m${pn}`);
     el.classList.toggle("hidden", !xy);
     if (xy) {
       el.style.left = `${xy[0].toFixed(0)}px`;
@@ -39248,7 +39426,7 @@ var hud2 = {
     }
   },
   clearPanels() {
-    for (const id of ["h2L", "h2R"]) $2(id).textContent = "";
+    for (const id of ["h2L", "h2R"]) $3(id).textContent = "";
     cache2.clear();
   }
 };
@@ -39282,29 +39460,29 @@ function cyl(list, r, h, x, y, z, hex, seg = 8, rotX = 0, rotY = 0) {
 }
 var bankH = (r) => Math.max(0, (r - ROUT - 7) * 0.26);
 function parkedBike(list, x, z, h) {
-  const rot = h;
+  const rot2 = h;
   const fx = Math.cos(h), fz = -Math.sin(h);
   const at = (f, y, s = 0) => [x + fx * f - fz * s * 0, y, z + fz * f + fx * s * 0];
   for (const [f, rr] of [[-0.68, 0.34], [0.74, 0.35]]) {
     const p2 = at(f, rr);
-    cyl(list, rr, 0.12, p2[0], p2[1], p2[2], 1776411, 10, Math.PI / 2, rot);
+    cyl(list, rr, 0.12, p2[0], p2[1], p2[2], 1776411, 10, Math.PI / 2, rot2);
   }
   let p = at(0, 0.5);
-  box(list, 0.36, 0.36, 0.24, p[0], p[1], p[2], rot, 9343382);
+  box(list, 0.36, 0.36, 0.24, p[0], p[1], p[2], rot2, 9343382);
   p = at(0.05, 0.7);
-  box(list, 1.1, 0.07, 0.08, p[0], p[1], p[2], rot, 2829617);
+  box(list, 1.1, 0.07, 0.08, p[0], p[1], p[2], rot2, 2829617);
   p = at(0.25, 0.86);
-  box(list, 0.42, 0.13, 0.2, p[0], p[1], p[2], rot, 2829617);
+  box(list, 0.42, 0.13, 0.2, p[0], p[1], p[2], rot2, 2829617);
   p = at(-0.35, 0.82);
-  box(list, 0.4, 0.06, 0.18, p[0], p[1], p[2], rot, 2829617);
+  box(list, 0.4, 0.06, 0.18, p[0], p[1], p[2], rot2, 2829617);
   p = at(-0.82, 0.78);
-  box(list, 0.55, 0.03, 0.22, p[0], p[1], p[2], rot, 15921906);
+  box(list, 0.55, 0.03, 0.22, p[0], p[1], p[2], rot2, 15921906);
   p = at(0.55, 0.8);
-  box(list, 0.05, 0.6, 0.05, p[0], p[1], p[2], rot, 13225169);
+  box(list, 0.05, 0.6, 0.05, p[0], p[1], p[2], rot2, 13225169);
   p = at(0.5, 1.1);
-  box(list, 0.05, 0.05, 0.82, p[0], p[1], p[2], rot, 2829617);
+  box(list, 0.05, 0.05, 0.82, p[0], p[1], p[2], rot2, 2829617);
   p = at(-0.1, 0.18);
-  box(list, 0.5, 0.36, 0.06, p[0], p[1], p[2], rot, 4869458);
+  box(list, 0.5, 0.36, 0.06, p[0], p[1], p[2], rot2, 4869458);
 }
 function buildPits(scene2) {
   const out = {};
@@ -39648,6 +39826,10 @@ if (PAGE_Q.get("oldbikes") === "1") {
 if (BIKE.mode === "new") RIDER_CAM.eye[1] -= FITS.bike3d.dy;
 var settings = loadSettings();
 if (settings.q < 0 || settings.q >= QUALITY.length) settings.q = 0;
+try {
+  if (touchLikely() && !localStorage.getItem(SETTINGS_KEY)) settings.q = 0;
+} catch (e) {
+}
 var forcedQ = null;
 var canvas2 = document.getElementById("game");
 var renderer = new WebGLRenderer({ canvas: canvas2, antialias: true, powerPreference: "high-performance" });
@@ -39698,11 +39880,12 @@ function poseStress(dt, time) {
 }
 function applyQuality() {
   const q = QUALITY[forcedQ ?? settings.q];
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.dpr));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.dpr, touch.on ? 1.5 : Infinity));
   stadium.applyQuality(q, renderer);
   roost.resize(q.roost);
   for (const m of models) m.blob.visible = true;
   hud.quality(q.name);
+  if (touch.on) document.getElementById("qualTag").textContent = `Graphics: ${q.name} (tap here to change)`;
   resize();
 }
 function resize() {
@@ -39902,6 +40085,34 @@ document.getElementById("cfNo").addEventListener("click", () => {
 document.getElementById("cfYes").addEventListener("click", () => {
   if (screen === "confirm") confirmAnswer(true);
 });
+setTapKey((code) => input.tap(code));
+document.getElementById("pauseRestart").addEventListener("click", () => {
+  if (screen === "paused" && !pit.mode) {
+    audio.suspend(false);
+    restartRace();
+  }
+});
+document.querySelectorAll(".adjBtn").forEach((b) => b.addEventListener("click", () => {
+  if (screen !== "paused") return;
+  const k = b.dataset.k;
+  pauseSel = k === "thrResp" ? 0 : 1;
+  settings[k] = Math.round(Math.max(0.5, Math.min(1.5, settings[k] + Number(b.dataset.d) * 0.1)) * 10) / 10;
+  saveSettings(settings);
+  hud.pauseSettings(pauseSel, settings.thrResp, settings.steerResp);
+}));
+document.getElementById("resAgain").addEventListener("click", () => {
+  if (screen === "results" && !meeting) restartRace();
+});
+document.getElementById("phProg").addEventListener("click", () => {
+  if (screen === "pits" && pit.mode === "hub" && !pit.board) hubBoard(true);
+});
+document.getElementById("qualTag").addEventListener("click", () => {
+  if (!touch.on || tp.on) return;
+  settings.q = (settings.q + 1) % QUALITY.length;
+  saveSettings(settings);
+  applyQuality();
+});
+onTouchMode(() => applyQuality());
 function startRace(gate) {
   meeting = null;
   ride = null;
@@ -40204,9 +40415,11 @@ function resultsShow() {
   hud.results(race.results);
   hud.screen("results", true);
   hud.banner("");
+  document.getElementById("resAgain").classList.toggle("hidden", !!meeting);
 }
 function pause() {
   pit.back = screen;
+  document.getElementById("pauseRestart").classList.toggle("hidden", !!pit.mode);
   screen = "paused";
   hud.pauseMode(!!meeting);
   hud.screen("pause", true);
@@ -40407,15 +40620,15 @@ function step(dt) {
     if (bannerT <= 0) hud.banner("");
   }
 }
-var last = performance.now();
+var last2 = performance.now();
 var acc = 0;
 var fpsN = 0;
 var fpsT = 0;
 var fps = 0;
 function frame2(now) {
   requestAnimationFrame(frame2);
-  let dt = Math.min(0.1, (now - last) / 1e3);
-  last = now;
+  let dt = Math.min(0.1, (now - last2) / 1e3);
+  last2 = now;
   fpsN++;
   fpsT += dt;
   if (fpsT >= 1) {
@@ -40519,6 +40732,12 @@ function frame2(now) {
   }
   if (backdrop() && race.state === "done" && race.stateT > 4) race = demoRace();
   input.endFrame();
+  touchUpdate({
+    drive: !tp.on && (screen === "race" || screen === "pits" && !pit.board),
+    hub: screen === "pits",
+    skip: screen === "race" && !ffwd && outOfHeat(),
+    pitX: screen === "race" && pit.mode === "in" && !!pit.in && !!pit.in.fallback && !pit.in.playerGone
+  });
   if (screen !== "paused" && screen !== "podium" && !(screen === "confirm" && confirmBack === "paused")) {
     acc += dt;
     if (ffwd) {
@@ -40613,7 +40832,7 @@ function render(dt) {
     hud.race(race, me);
     hud.camera(cam.name);
     if (me && (race.state === "gate" || race.state === "orders")) hud.gateHint(race.state === "orders" ? "Under orders: wait for the tapes, then throttle!" : "Riders to the gate: hold still");
-    else if (outOfHeat()) hud.gateHint(ffwd ? "Skipping to the result..." : "Out of this heat: press Enter or A to skip to the result");
+    else if (outOfHeat()) hud.gateHint(ffwd ? "Skipping to the result..." : touch.on ? "" : "Out of this heat: press Enter or A to skip to the result");
     else hud.gateHint("");
     if (resultsT > 0 && screen === "race") {
       resultsT -= dt;
@@ -41344,8 +41563,8 @@ function step2(dt) {
   for (const b of tp.ban) if (b && b.t > 0) b.t -= dt;
 }
 var pTag = (r) => r.pn ? `P${r.pn} ${r.rider.name}` : r.rider.name;
-function ban2(pn, text, sub, cls, t) {
-  if (pn) tp.ban[pn - 1] = { text, sub, cls, t };
+function ban2(pn, text, sub, cls2, t) {
+  if (pn) tp.ban[pn - 1] = { text, sub, cls: cls2, t };
 }
 function causeText2(cause, by) {
   if (cause === "wobble") return "high-sided in a wobble";
@@ -41655,6 +41874,13 @@ function input2() {
 window.__SR = {
   get race() {
     return race;
+  },
+  // phone / touch test hooks: the shaped inputs the bike gets now, and the touch state
+  get inp() {
+    return { ...inp };
+  },
+  get touch() {
+    return { ...touch };
   },
   // Round 9: which bikes are in use ('new' 3D, 'old' asked for, 'fallback' the file failed) and why
   get bikes() {
