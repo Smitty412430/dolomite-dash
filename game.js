@@ -32318,6 +32318,7 @@ var LAPS = 4;
 var RACE_DIST = LAPS * LAP;
 var GATE_LANES = [RIN + 1.3, RIN + 3.9, RIN + 6.5, RIN + 9.1];
 var TAPE_TOUCH = 0.35;
+var REAR_WHEEL = 0.71;
 var CLEAR_GAP = 0.6;
 var F2 = {};
 var V1 = {};
@@ -32381,6 +32382,7 @@ var Race = class {
       r.down = null;
       r.lift = 0;
       r.retireT = 0;
+      r.dq = false;
       const lane = GATE_LANES[r.gate];
       point(GATE_S - 0.9, lane, F2);
       if (r.ai) placeAI(r, lane, -0.9);
@@ -32407,6 +32409,10 @@ var Race = class {
     r.steerVis = b.steerVis;
     r.shake = b.shake;
     r.wobT = b.wobT;
+    if (this.state === "racing" && !r.ai && !r.finished && !r.dq) {
+      project(b.x - Math.cos(b.th) * REAR_WHEEL, b.z + Math.sin(b.th) * REAR_WHEEL, D);
+      if (D.r < RIN - 0.05) r.dq = true;
+    }
   }
   // inp: { throttle, steer } for the human rider
   update(dt, inp2) {
@@ -32527,7 +32533,8 @@ var Race = class {
   }
   makeResults() {
     this.sortOrder();
-    const rows = this.order.map((r, i) => ({
+    const ranked = this.order.filter((r) => !r.dq);
+    const rows = ranked.map((r, i) => ({
       name: r.rider.name,
       color: r.rider.helmetCss,
       player: !r.ai,
@@ -32536,6 +32543,7 @@ var Race = class {
       pts: r.finished ? POINTS[i] : 0,
       status: r.finished ? "" : r.down ? "F" : "DNF"
     }));
+    for (const r of this.order) if (r.dq) rows.push({ name: r.rider.name, color: r.rider.helmetCss, player: !r.ai, team: r.rider.team ? r.rider.team.toUpperCase() : "", time: null, pts: 0, status: "DQ" });
     for (const r of this.racers) if (r.excluded) rows.push({ name: r.rider.name, color: r.rider.helmetCss, player: !r.ai, team: r.rider.team ? r.rider.team.toUpperCase() : "", time: null, pts: 0, status: r.status || "EXC" });
     return rows;
   }
@@ -39719,6 +39727,7 @@ var exciteSpike = 0;
 var excite = 0.1;
 var crowdT = 0;
 var camOverride = null;
+var ffwd = false;
 var keepBanner = false;
 var camChoice = 0;
 var STEP2 = 1 / 120;
@@ -40235,6 +40244,10 @@ function confirmAnswer(yes) {
   }
   screen = back;
 }
+function outOfHeat() {
+  const p = race.player;
+  return !!p && p.excluded && !(race instanceof Race2P) && !pit.mode && !backdrop() && race.state !== "done";
+}
 function cycleCam() {
   cam.cycle();
   camChoice = cam.mode;
@@ -40352,6 +40365,11 @@ function handleEvents() {
         } else if (e.racer.pos === 1) audio.cheer(0.22);
         break;
       case "results":
+        if (race.player && race.player.dq) {
+          hud.banner("DISQUALIFIED", "Your back wheel went onto the centre green. No points for this heat.", "bad");
+          bannerT = 4;
+          keepBanner = true;
+        }
         if (pitsMeeting()) startRideBack();
         else resultsT = 1.6;
         break;
@@ -40446,6 +40464,7 @@ function frame2(now) {
       if (pit.mode) pitCycleCam();
       else cycleCam();
     }
+    if (!ffwd && outOfHeat() && input.menuSelect()) ffwd = true;
   } else if (screen === "pits") {
     if (pit.board) {
       if (input.menuSelect() || input.menuBack() || input.help() || input.restart()) hubBoard(false);
@@ -40502,6 +40521,17 @@ function frame2(now) {
   input.endFrame();
   if (screen !== "paused" && screen !== "podium" && !(screen === "confirm" && confirmBack === "paused")) {
     acc += dt;
+    if (ffwd) {
+      let k = 0;
+      while (outOfHeat() && k < 1200) {
+        step(STEP2);
+        k++;
+      }
+      if (!outOfHeat() || screen !== "race") {
+        ffwd = false;
+        acc = 0;
+      }
+    }
     let n = 0;
     while (acc >= STEP2 && n < 14) {
       step(STEP2);
@@ -40583,6 +40613,7 @@ function render(dt) {
     hud.race(race, me);
     hud.camera(cam.name);
     if (me && (race.state === "gate" || race.state === "orders")) hud.gateHint(race.state === "orders" ? "Under orders: wait for the tapes, then throttle!" : "Riders to the gate: hold still");
+    else if (outOfHeat()) hud.gateHint(ffwd ? "Skipping to the result..." : "Out of this heat: press Enter or A to skip to the result");
     else hud.gateHint("");
     if (resultsT > 0 && screen === "race") {
       resultsT -= dt;
@@ -41406,6 +41437,7 @@ function handleEvents2() {
         } else if (e.racer.pos === 1) audio.cheer(0.22);
         break;
       case "results":
+        for (const hp of race.humans || []) if (hp.dq) ban2(hp.pn, "DISQUALIFIED", "Your back wheel went onto the centre green. No points for this heat.", "bad", 4);
         resultsT = 1.6;
         break;
       case "bump":
