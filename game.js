@@ -32125,7 +32125,7 @@ function placeBike(b, x, z, h) {
 
 // src/ai.js
 var F = {};
-var AI_TUNE = { aLat: 16.5, dec: 8.5, laneRate: 2.4, aLatMax: 18.2, holdLine: true, closeGap: true, holdAlong: 3.2, holdGap: 3.5 };
+var AI_TUNE = { aLat: 16.5, dec: 8.5, laneRate: 2.4, aLatMax: 18.2, holdLine: true, closeGap: true, holdAlong: 3.2, holdGap: 3.5, yieldAhead: 6, yieldAcross: 1.9, yieldKeep: 2.6, yieldRate: 1.5 };
 function makeAI(rider, rnd2) {
   const form = 0.985 + rnd2() * 0.03;
   const sk = rider.skill * form;
@@ -32196,7 +32196,14 @@ function stepAI(a, all, dt, raceT, racing) {
     a.thinkT = 0.15;
     think(a, all);
   }
-  const want = wantSpeed(a, a.dist, a.rTarget);
+  let want = wantSpeed(a, a.dist, a.rTarget);
+  if (!a.done) {
+    for (const o of all) {
+      if (o === a || o.excluded || o.down) continue;
+      const g = o.dist - a.dist;
+      if (g > 0 && g < AI_TUNE.yieldAhead && Math.abs(o.r - a.r) < AI_TUNE.yieldAcross) want = Math.min(want, Math.max(4, o.v + (g - AI_TUNE.yieldKeep) * AI_TUNE.yieldRate));
+    }
+  }
   const v = a.v;
   const acc2 = TUNE.drive * a.power * Math.max(0, 1 - (v / TUNE.vTop) ** 2) - (TUNE.dragA + TUNE.dragB * v * v);
   if (a.wobT > 0) {
@@ -32311,6 +32318,7 @@ var LAPS = 4;
 var RACE_DIST = LAPS * LAP;
 var GATE_LANES = [RIN + 1.3, RIN + 3.9, RIN + 6.5, RIN + 9.1];
 var TAPE_TOUCH = 0.35;
+var CLEAR_GAP = 0.6;
 var F2 = {};
 var V1 = {};
 var V2 = {};
@@ -32590,7 +32598,18 @@ var Race = class {
       by = b;
     } else victim = Math.abs(a.beta) >= Math.abs(b.beta) ? a : b;
     if (Math.abs(victim.beta) <= TUNE.contactFallBeta) return;
+    by = this.faultFor(victim, by, a, b);
     this.fall(victim, "contact", by);
+  }
+  // Round 10 (Mark, 20 Dec 2026): the rider in front is nearly always in the right (he may take any line, at any time);
+  // whoever is behind must slow down or take another line. So with the two clearly one behind the other (more than
+  // CLEAR_GAP metres along the track), the blame for a contact fall goes to the rider BEHIND: if the one in front
+  // goes down, the rider behind is the cause (out of the re-run); if the rider behind goes down, it is his own doing
+  // (nobody else is blamed). Side by side (within CLEAR_GAP) the old rule stands: the one who moved across.
+  faultFor(victim, by, a, b) {
+    const back = a.dist < b.dist ? a : b, front = back === a ? b : a;
+    if (front.dist - back.dist <= CLEAR_GAP) return by;
+    return victim === front ? back : null;
   }
   nudge(r, dx, dz) {
     if (r.ai) {
@@ -32635,7 +32654,7 @@ var Race = class {
         if (this.rnd() >= TUNE.aiSideFall * risk) continue;
         const dir = Math.sign(me.r - other.r) || 1;
         const towardMe = this.latRate(other) * dir, towardOther = -this.latRate(me) * dir;
-        this.fall(me, "contact", towardMe > towardOther + 0.4 ? other : null);
+        this.fall(me, "contact", this.faultFor(me, towardMe > towardOther + 0.4 ? other : null, me, other));
         return;
       }
     }
@@ -33293,25 +33312,25 @@ function tex(c, repeat) {
 }
 function shaleTexture() {
   const c = canvas(512, 512), g = c.getContext("2d"), r = rnd(7);
-  g.fillStyle = "#a65a34";
+  g.fillStyle = "#8b8d90";
   g.fillRect(0, 0, 512, 512);
   const img = g.getImageData(0, 0, 512, 512), d = img.data;
   for (let i = 0; i < d.length; i += 4) {
     const n = (r() - 0.5) * 38;
     d[i] = Math.max(0, Math.min(255, d[i] + n));
-    d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n * 0.75));
-    d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n * 0.55));
+    d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n * 0.97));
+    d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n * 0.95));
   }
   g.putImageData(img, 0, 0);
   for (let i = 0; i < 2600; i++) {
     const x = r() * 512, y = r() * 512, s = 0.6 + r() * 2.2, k = r();
-    g.fillStyle = k < 0.45 ? "rgba(70,32,18,0.55)" : k < 0.8 ? "rgba(205,128,84,0.5)" : "rgba(235,200,160,0.45)";
+    g.fillStyle = k < 0.45 ? "rgba(52,54,58,0.55)" : k < 0.8 ? "rgba(186,188,192,0.5)" : "rgba(226,227,229,0.45)";
     g.beginPath();
     g.arc(x, y, s, 0, Math.PI * 2);
     g.fill();
   }
   g.globalAlpha = 0.07;
-  g.strokeStyle = "#3a1a0c";
+  g.strokeStyle = "#2a2c2f";
   for (let y = 0; y < 512; y += 9 + r() * 6) {
     g.lineWidth = 1 + r() * 2;
     g.beginPath();
@@ -33992,7 +34011,7 @@ function buildStadium(scene2, Q2) {
   wg.fillStyle = "#000";
   wg.fillRect(0, 0, 1024, 512);
   const wearTex = new CanvasTexture(wc);
-  const wearMat = new MeshBasicMaterial({ color: 4858896, alphaMap: wearTex, transparent: true, depthWrite: false, opacity: 0.85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  const wearMat = new MeshBasicMaterial({ color: 3882304, alphaMap: wearTex, transparent: true, depthWrite: false, opacity: 0.85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   const wear = new Mesh(ringGeometry(RIN - 0.2, ROUT + 0.3, { uvBox: WEAR_BOX }), wearMat);
   wear.position.y = 5e-3;
   wear.renderOrder = 1;
@@ -37395,9 +37414,9 @@ var Roost = class {
       this.vel[i * 3 + 2] = bz * sp + oz * side - Math.sin(r.th) * r.v * 0.55;
       this.life[i] = 0.5 + Math.random() * 0.7;
       const k = 0.7 + Math.random() * 0.45;
-      this.col[i * 3] = 0.62 * k;
-      this.col[i * 3 + 1] = 0.36 * k;
-      this.col[i * 3 + 2] = 0.22 * k;
+      this.col[i * 3] = 0.52 * k;
+      this.col[i * 3 + 1] = 0.53 * k;
+      this.col[i * 3 + 2] = 0.55 * k;
     }
     this.acc.set(key2, a);
   }
@@ -37417,9 +37436,9 @@ var Roost = class {
       this.vel[i * 3 + 2] = Math.sin(a) * sp + vz * 0.5;
       this.life[i] = 0.7 + Math.random() * 0.9;
       const kk = 0.85 + Math.random() * 0.3;
-      this.col[i * 3] = 0.74 * kk;
-      this.col[i * 3 + 1] = 0.55 * kk;
-      this.col[i * 3 + 2] = 0.42 * kk;
+      this.col[i * 3] = 0.72 * kk;
+      this.col[i * 3 + 1] = 0.73 * kk;
+      this.col[i * 3 + 2] = 0.75 * kk;
     }
   }
   update(dt) {
@@ -37677,7 +37696,7 @@ var Lens = class {
         continue;
       }
       const a = Math.min(1, (1 - d.age / d.life) * 1.6) * 0.85;
-      g.fillStyle = `rgba(${d.shade + 40 | 0},${d.shade * 0.62 | 0},${d.shade * 0.4 | 0},${a.toFixed(3)})`;
+      g.fillStyle = `rgba(${d.shade * 0.85 + 10 | 0},${d.shade * 0.87 + 10 | 0},${d.shade * 0.9 + 12 | 0},${a.toFixed(3)})`;
       g.beginPath();
       g.arc(d.x, d.y, d.r, 0, 6.283);
       g.fill();
